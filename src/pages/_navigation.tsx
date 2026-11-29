@@ -1,10 +1,10 @@
 import { createStaticNavigation } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Layout } from "@/pages/_layout";
 import { HomeScreen } from "@/pages/home";
 import { ProfileScreen } from "./profile";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
-const RootStack = createNativeStackNavigator({
+const RootStack = createBottomTabNavigator({
   layout: Layout,
   initialRouteName: "Inicio",
   screens: {

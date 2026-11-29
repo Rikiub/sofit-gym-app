@@ -5,7 +5,7 @@ import { Navigation } from "@/pages/_navigation";
 export default function App() {
   return (
     <SafeAreaProvider>
-      <SafeAreaView>
+      <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
         <Navigation />
         <StatusBar style="auto" />
       </SafeAreaView>
