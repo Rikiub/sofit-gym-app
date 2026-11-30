@@ -1,27 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   API_BASE_URL,
   ASISTENCIAS_INICIALES_MOCK,
-  CLIENTES_MOCK,
-  FRANJAS_HORARIAS,
   MINUTOS_ANTI_DUPLICADO,
   USE_MOCK_DATA,
 } from "./data";
-import type { Asistencia, AsistenciaTab, Cliente, EditItem, Toast, ToastType } from "./types";
-import {
-  buscarEntradaReciente,
-  calcularOcupacion,
-  calcularResumen,
-  filtrarClientes,
-  filtrarEntradasHoy,
-  filtrarHistorial,
-} from "./logic";
 import { getNowTimeStr, getTodayStr, splitFecha } from "./fecha";
+import { buscarEntradaReciente } from "./logic";
+import type { Asistencia, Cliente, Toast, ToastType } from "./types";
 
 const TOAST_DURATION_MS = 3500;
-
-const EDIT_ITEM_INICIAL: EditItem = { id: null, cedula: "", nombre: "", hora: "" };
 
 type RegistrarResponse = {
   success?: boolean;
@@ -30,44 +19,18 @@ type RegistrarResponse = {
 };
 
 /**
- * Estado y lógica de negocio de la pantalla de asistencias
- * (control de entradas, historial y ocupación por franjas).
+ * Datos compartidos entre las pestañas de asistencias.
+ * El estado de cada pestaña (formulario, filtros, modales) vive en su propio
+ * hook dentro de `components/`.
  */
 export function useAsistencias() {
-  const [activeTab, setActiveTab] = useState<AsistenciaTab>("control");
+  const [asistencias, setAsistencias] = useState<Asistencia[]>(ASISTENCIAS_INICIALES_MOCK);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<Toast>({
     visible: false,
     message: "",
     type: "success",
   });
-
-  const [asistencias, setAsistencias] = useState<Asistencia[]>(ASISTENCIAS_INICIALES_MOCK);
-
-  // Formulario de registro
-  const [selectedCliente, setSelectedCliente] = useState<Cliente | null>(null);
-  const [horaRegistro, setHoraRegistro] = useState(getNowTimeStr);
-  const [horaEditada, setHoraEditada] = useState(false);
-
-  // Búsqueda en "Entradas de hoy"
-  const [searchHoy, setSearchHoy] = useState("");
-
-  // Modal de clientes
-  const [modalClientesVisible, setModalClientesVisible] = useState(false);
-  const [searchClienteModal, setSearchClienteModal] = useState("");
-
-  // Modal de edición
-  const [modalEditarVisible, setModalEditarVisible] = useState(false);
-  const [editItem, setEditItem] = useState<EditItem>(EDIT_ITEM_INICIAL);
-
-  // Modal de eliminación
-  const [modalEliminarVisible, setModalEliminarVisible] = useState(false);
-  const [deleteItem, setDeleteItem] = useState<Asistencia | null>(null);
-
-  // Filtros de historial
-  const [histTermino, setHistTermino] = useState("");
-  const [histInicio, setHistInicio] = useState("");
-  const [histFin, setHistFin] = useState("");
 
   const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -78,17 +41,6 @@ export function useAsistencias() {
     [],
   );
 
-  // Reloj automático en el campo Hora mientras el usuario no lo edite manualmente.
-  useEffect(() => {
-    if (horaEditada) return;
-
-    const interval = setInterval(() => {
-      setHoraRegistro(getNowTimeStr());
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [horaEditada]);
-
   const showToast = useCallback((message: string, type: ToastType = "success") => {
     if (toastTimeout.current) clearTimeout(toastTimeout.current);
 
@@ -98,230 +50,97 @@ export function useAsistencias() {
     }, TOAST_DURATION_MS);
   }, []);
 
-  const handleHoraRegistroChange = useCallback((value: string) => {
-    setHoraEditada(true);
-    setHoraRegistro(value);
-  }, []);
-
-  const entradasHoy = useMemo(
-    () => filtrarEntradasHoy(asistencias, searchHoy),
-    [asistencias, searchHoy],
-  );
-
-  const clientesFiltrados = useMemo(
-    () => filtrarClientes(CLIENTES_MOCK, searchClienteModal),
-    [searchClienteModal],
-  );
-
-  const historialFiltrado = useMemo(
-    () =>
-      filtrarHistorial(asistencias, {
-        termino: histTermino,
-        inicio: histInicio,
-        fin: histFin,
-      }),
-    [asistencias, histTermino, histInicio, histFin],
-  );
-
-  const resumenStats = useMemo(() => calcularResumen(historialFiltrado), [historialFiltrado]);
-
-  const ocupacionFranjas = useMemo(
-    () => calcularOcupacion(asistencias, FRANJAS_HORARIAS),
-    [asistencias],
-  );
-
-  const limpiarFiltrosHistorial = useCallback(() => {
-    setHistTermino("");
-    setHistInicio("");
-    setHistFin("");
-  }, []);
-
-  const handleRegistrarEntrada = useCallback(async () => {
-    if (!selectedCliente) {
-      showToast("Debe seleccionar un cliente.", "error");
-      return;
-    }
-
-    const horaFinal = horaRegistro.trim() || getNowTimeStr();
-    const fechaCompleta = `${getTodayStr()} ${horaFinal}`;
-
-    if (USE_MOCK_DATA) {
-      const reciente = buscarEntradaReciente(
-        asistencias,
-        selectedCliente.cedula_cliente,
-        fechaCompleta,
-      );
-
-      if (reciente) {
-        showToast(
-          `${selectedCliente.nombre} ya tiene una entrada a las ${
-            splitFecha(reciente.fecha).hora
-          } (últimos ${MINUTOS_ANTI_DUPLICADO} min).`,
-          "error",
-        );
-        return;
+  /**
+   * Registra una entrada validando el cliente y la ventana anti-duplicado.
+   * Devuelve true si el registro se completó.
+   */
+  const registrarEntrada = useCallback(
+    async (cliente: Cliente | null, hora: string): Promise<boolean> => {
+      if (!cliente) {
+        showToast("Debe seleccionar un cliente.", "error");
+        return false;
       }
 
-      const nueva: Asistencia = {
-        id_asistencia: Date.now(),
-        cedula_cliente: selectedCliente.cedula_cliente,
-        nombre_cliente: selectedCliente.nombre,
-        fecha: fechaCompleta,
-      };
+      const horaFinal = hora.trim() || getNowTimeStr();
+      const fechaCompleta = `${getTodayStr()} ${horaFinal}`;
 
-      setAsistencias((prev) => [nueva, ...prev]);
-      setSelectedCliente(null);
-      setHoraEditada(false);
-      showToast(`Entrada registrada para ${nueva.nombre_cliente}`, "success");
-      return;
-    }
+      if (USE_MOCK_DATA) {
+        const reciente = buscarEntradaReciente(asistencias, cliente.cedula_cliente, fechaCompleta);
 
-    // Conexión real a PHP (?action=registrar)
-    try {
-      setLoading(true);
+        if (reciente) {
+          showToast(
+            `${cliente.nombre} ya tiene una entrada a las ${
+              splitFecha(reciente.fecha).hora
+            } (últimos ${MINUTOS_ANTI_DUPLICADO} min).`,
+            "error",
+          );
+          return false;
+        }
 
-      const formData = new FormData();
-      formData.append("cedula", selectedCliente.cedula_cliente);
-      formData.append("hora", horaFinal);
-
-      const res = await fetch(`${API_BASE_URL}?action=registrar`, {
-        method: "POST",
-        body: formData,
-      });
-      const data = (await res.json()) as RegistrarResponse;
-
-      if (data.success) {
-        showToast(`Entrada registrada para ${data.nombre ?? selectedCliente.nombre}`, "success");
-        setSelectedCliente(null);
-        setHoraEditada(false);
-      } else {
-        showToast(data.message || "No se pudo registrar", "error");
-      }
-    } catch {
-      showToast("Error de conexión con el servidor PHP", "error");
-    } finally {
-      setLoading(false);
-    }
-  }, [asistencias, horaRegistro, selectedCliente, showToast]);
-
-  const abrirModalClientes = useCallback(() => {
-    setModalClientesVisible(true);
-  }, []);
-
-  const cerrarModalClientes = useCallback(() => {
-    setModalClientesVisible(false);
-  }, []);
-
-  const handleSeleccionarCliente = useCallback((cliente: Cliente) => {
-    setSelectedCliente(cliente);
-    setModalClientesVisible(false);
-    setSearchClienteModal("");
-  }, []);
-
-  const abrirModalEditar = useCallback((item: Asistencia) => {
-    setEditItem({
-      id: item.id_asistencia,
-      cedula: item.cedula_cliente,
-      nombre: item.nombre_cliente,
-      hora: splitFecha(item.fecha).hora,
-    });
-    setModalEditarVisible(true);
-  }, []);
-
-  const cerrarModalEditar = useCallback(() => {
-    setModalEditarVisible(false);
-  }, []);
-
-  const handleEditHoraChange = useCallback((hora: string) => {
-    setEditItem((prev) => ({ ...prev, hora }));
-  }, []);
-
-  const handleGuardarEdicion = useCallback(() => {
-    if (editItem.id === null || !editItem.hora.trim()) {
-      showToast("Ingrese una hora válida (HH:MM:SS)", "error");
-      return;
-    }
-
-    setAsistencias((prev) =>
-      prev.map((item) => {
-        if (item.id_asistencia !== editItem.id) return item;
-        return {
-          ...item,
-          fecha: `${splitFecha(item.fecha).dia} ${editItem.hora.trim()}`,
+        const nueva: Asistencia = {
+          id_asistencia: Date.now(),
+          cedula_cliente: cliente.cedula_cliente,
+          nombre_cliente: cliente.nombre,
+          fecha: fechaCompleta,
         };
-      }),
-    );
 
-    setModalEditarVisible(false);
-    showToast("Hora de entrada actualizada", "success");
-  }, [editItem, showToast]);
+        setAsistencias((prev) => [nueva, ...prev]);
+        showToast(`Entrada registrada para ${nueva.nombre_cliente}`);
+        return true;
+      }
 
-  const abrirModalEliminar = useCallback((item: Asistencia) => {
-    setDeleteItem(item);
-    setModalEliminarVisible(true);
-  }, []);
+      // Conexión real a PHP (?action=registrar)
+      try {
+        setLoading(true);
 
-  const cerrarModalEliminar = useCallback(() => {
-    setModalEliminarVisible(false);
-  }, []);
+        const formData = new FormData();
+        formData.append("cedula", cliente.cedula_cliente);
+        formData.append("hora", horaFinal);
 
-  const handleConfirmarEliminar = useCallback(() => {
-    if (!deleteItem) return;
+        const res = await fetch(`${API_BASE_URL}?action=registrar`, {
+          method: "POST",
+          body: formData,
+        });
+        const data = (await res.json()) as RegistrarResponse;
 
+        if (data.success) {
+          showToast(`Entrada registrada para ${data.nombre ?? cliente.nombre}`);
+          return true;
+        }
+
+        showToast(data.message || "No se pudo registrar", "error");
+        return false;
+      } catch {
+        showToast("Error de conexión con el servidor PHP", "error");
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [asistencias, showToast],
+  );
+
+  const actualizarHora = useCallback((id: number, hora: string) => {
     setAsistencias((prev) =>
-      prev.filter((item) => item.id_asistencia !== deleteItem.id_asistencia),
+      prev.map((item) =>
+        item.id_asistencia === id
+          ? { ...item, fecha: `${splitFecha(item.fecha).dia} ${hora}` }
+          : item,
+      ),
     );
-    setModalEliminarVisible(false);
-    setDeleteItem(null);
-    showToast("Entrada eliminada correctamente", "success");
-  }, [deleteItem, showToast]);
+  }, []);
+
+  const eliminarEntrada = useCallback((id: number) => {
+    setAsistencias((prev) => prev.filter((item) => item.id_asistencia !== id));
+  }, []);
 
   return {
-    activeTab,
-    setActiveTab,
+    asistencias,
     loading,
     toast,
-
-    entradasHoy,
-    searchHoy,
-    setSearchHoy,
-
-    selectedCliente,
-    horaRegistro,
-    handleHoraRegistroChange,
-    handleRegistrarEntrada,
-
-    modalClientesVisible,
-    abrirModalClientes,
-    cerrarModalClientes,
-    searchClienteModal,
-    setSearchClienteModal,
-    clientesFiltrados,
-    handleSeleccionarCliente,
-
-    modalEditarVisible,
-    editItem,
-    handleEditHoraChange,
-    cerrarModalEditar,
-    handleGuardarEdicion,
-    abrirModalEditar,
-
-    modalEliminarVisible,
-    deleteItem,
-    cerrarModalEliminar,
-    handleConfirmarEliminar,
-    abrirModalEliminar,
-
-    histTermino,
-    setHistTermino,
-    histInicio,
-    setHistInicio,
-    histFin,
-    setHistFin,
-    limpiarFiltrosHistorial,
-
-    historialFiltrado,
-    resumenStats,
-    ocupacionFranjas,
+    showToast,
+    registrarEntrada,
+    actualizarHora,
+    eliminarEntrada,
   };
 }

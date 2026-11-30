@@ -1,20 +1,23 @@
-import type { ComponentProps } from "react";
+import { useMemo, type ComponentProps } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 
 import { Card } from "@/components/ui/Card";
 import { colors } from "@/theme/colors";
+import { FRANJAS_HORARIAS } from "../data";
 import { getTodayStr } from "../fecha";
+import { calcularOcupacion } from "../logic";
 import { styles } from "../styles";
-import type { FranjaOcupacion } from "../types";
+import type { Asistencia } from "../types";
 
 type IconName = ComponentProps<typeof FontAwesome5>["name"];
 
 type OcupacionTabProps = {
-  franjas: FranjaOcupacion[];
+  asistencias: Asistencia[];
 };
 
-export function OcupacionTab({ franjas }: OcupacionTabProps) {
+export function OcupacionTab({ asistencias }: OcupacionTabProps) {
+  const franjas = useMemo(() => calcularOcupacion(asistencias, FRANJAS_HORARIAS), [asistencias]);
   const maxTotal = Math.max(...franjas.map((f) => f.total), 1);
 
   return (

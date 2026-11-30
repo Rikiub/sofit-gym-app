@@ -1,61 +1,29 @@
+import { useState } from "react";
 import { View } from "react-native";
 
 import { Toast } from "@/components/ui/Toast";
 
 import { AsistenciaHeader } from "./components/AsistenciaHeader";
 import { AsistenciaTabBar } from "./components/AsistenciaTabBar";
-import { ClientePickerModal } from "./components/ClientePickerModal";
 import { ControlTab } from "./components/ControlTab";
-import { EditarHoraModal } from "./components/EditarHoraModal";
-import { EliminarEntradaModal } from "./components/EliminarEntradaModal";
 import { HistorialTab } from "./components/HistorialTab";
 import { OcupacionTab } from "./components/OcupacionTab";
 import { USE_MOCK_DATA } from "./data";
 import { styles } from "./styles";
+import type { AsistenciaTab } from "./types";
 import { useAsistencias } from "./useAsistencias";
 
 export function AsistenciasScreen() {
   const {
-    activeTab,
-    setActiveTab,
+    asistencias,
     loading,
     toast,
-    entradasHoy,
-    searchHoy,
-    setSearchHoy,
-    selectedCliente,
-    horaRegistro,
-    handleHoraRegistroChange,
-    handleRegistrarEntrada,
-    modalClientesVisible,
-    abrirModalClientes,
-    cerrarModalClientes,
-    searchClienteModal,
-    setSearchClienteModal,
-    clientesFiltrados,
-    handleSeleccionarCliente,
-    modalEditarVisible,
-    editItem,
-    handleEditHoraChange,
-    cerrarModalEditar,
-    handleGuardarEdicion,
-    abrirModalEditar,
-    modalEliminarVisible,
-    deleteItem,
-    cerrarModalEliminar,
-    handleConfirmarEliminar,
-    abrirModalEliminar,
-    histTermino,
-    setHistTermino,
-    histInicio,
-    setHistInicio,
-    histFin,
-    setHistFin,
-    limpiarFiltrosHistorial,
-    historialFiltrado,
-    resumenStats,
-    ocupacionFranjas,
+    showToast,
+    registrarEntrada,
+    actualizarHora,
+    eliminarEntrada,
   } = useAsistencias();
+  const [activeTab, setActiveTab] = useState<AsistenciaTab>("control");
 
   return (
     <View style={styles.screen}>
@@ -66,62 +34,21 @@ export function AsistenciasScreen() {
       <View style={{ flex: 1 }}>
         {activeTab === "control" && (
           <ControlTab
-            selectedCliente={selectedCliente}
-            horaRegistro={horaRegistro}
+            asistencias={asistencias}
             loading={loading}
-            searchHoy={searchHoy}
-            entradasHoy={entradasHoy}
-            onOpenClienteModal={abrirModalClientes}
-            onChangeHora={handleHoraRegistroChange}
-            onChangeSearchHoy={setSearchHoy}
-            onRegistrar={handleRegistrarEntrada}
-            onEditar={abrirModalEditar}
-            onEliminar={abrirModalEliminar}
+            registrarEntrada={registrarEntrada}
+            actualizarHora={actualizarHora}
+            eliminarEntrada={eliminarEntrada}
+            showToast={showToast}
           />
         )}
 
-        {activeTab === "historial" && (
-          <HistorialTab
-            resumen={resumenStats}
-            historial={historialFiltrado}
-            termino={histTermino}
-            inicio={histInicio}
-            fin={histFin}
-            onChangeTermino={setHistTermino}
-            onChangeInicio={setHistInicio}
-            onChangeFin={setHistFin}
-            onLimpiarFiltros={limpiarFiltrosHistorial}
-          />
-        )}
+        {activeTab === "historial" && <HistorialTab asistencias={asistencias} />}
 
-        {activeTab === "ocupacion" && <OcupacionTab franjas={ocupacionFranjas} />}
+        {activeTab === "ocupacion" && <OcupacionTab asistencias={asistencias} />}
       </View>
 
       <AsistenciaTabBar activeTab={activeTab} onChange={setActiveTab} />
-
-      <ClientePickerModal
-        visible={modalClientesVisible}
-        clientes={clientesFiltrados}
-        search={searchClienteModal}
-        onChangeSearch={setSearchClienteModal}
-        onSelect={handleSeleccionarCliente}
-        onClose={cerrarModalClientes}
-      />
-
-      <EditarHoraModal
-        visible={modalEditarVisible}
-        item={editItem}
-        onChangeHora={handleEditHoraChange}
-        onCancel={cerrarModalEditar}
-        onSave={handleGuardarEdicion}
-      />
-
-      <EliminarEntradaModal
-        visible={modalEliminarVisible}
-        item={deleteItem}
-        onCancel={cerrarModalEliminar}
-        onConfirm={handleConfirmarEliminar}
-      />
     </View>
   );
 }
