@@ -4,14 +4,19 @@ import { HomeScreen } from "@/pages/home";
 import { AsistenciasScreen } from "@/pages/asistencias";
 import { ProfileScreen } from "@/pages/perfil";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { AppTabBar } from "@/components/navigation/AppTabBar";
 
 const RootStack = createBottomTabNavigator({
   layout: Layout,
   initialRouteName: "Inicio",
+  tabBar: (props) => <AppTabBar {...props} />,
+  screenOptions: {
+    tabBarHideOnKeyboard: true,
+  },
   screens: {
     Inicio: HomeScreen,
-    Perfil: ProfileScreen,
     Asistencias: AsistenciasScreen,
+    Perfil: ProfileScreen,
   },
 });
 export const Navigation = createStaticNavigation(RootStack);
