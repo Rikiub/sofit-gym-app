@@ -8,6 +8,7 @@ type TextInputProps = ComponentProps<typeof TextInput>;
 type InputProps = Omit<TextInputProps, "style"> & {
   label?: string;
   readOnly?: boolean;
+  error?: string;
   containerStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<TextStyle>;
 };
@@ -16,6 +17,7 @@ type InputProps = Omit<TextInputProps, "style"> & {
 export function Input({
   label,
   readOnly = false,
+  error,
   containerStyle,
   style,
   editable,
@@ -26,9 +28,16 @@ export function Input({
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <TextInput
         {...rest}
-        style={[styles.input, readOnly && styles.readonly, style]}
+        style={[
+          styles.input,
+          readOnly && styles.readonly,
+          Boolean(error) && styles.inputError,
+          style,
+        ]}
         editable={readOnly ? false : editable}
+        accessibilityState={{ disabled: readOnly }}
       />
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
 }
@@ -54,5 +63,14 @@ const styles = StyleSheet.create({
   readonly: {
     backgroundColor: colors.background,
     color: colors.textMuted,
+  },
+  inputError: {
+    borderColor: colors.danger,
+  },
+  errorText: {
+    color: colors.danger,
+    fontSize: 11,
+    fontWeight: "600",
+    marginTop: 4,
   },
 });
