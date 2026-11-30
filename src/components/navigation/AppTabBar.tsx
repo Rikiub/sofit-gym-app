@@ -1,24 +1,18 @@
-import type { ComponentProps } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { FontAwesome5 } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors } from "@/theme/colors";
-
-type IconName = ComponentProps<typeof FontAwesome5>["name"];
-
-const TAB_ICONS: Record<string, IconName> = {
-  Inicio: "home",
-  Perfil: "user",
-  Asistencias: "clipboard-list",
-};
 
 /**
  * Barra inferior de la app: iconos sólidos, línea roja en la pestaña activa
  * y altura ajustada al safe area para no quedar cortada.
  */
-export function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+export function AppTabBar({
+  state,
+  descriptors,
+  navigation,
+}: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -56,7 +50,8 @@ export function AppTabBar({ state, descriptors, navigation }: BottomTabBarProps)
             accessibilityLabel={options?.tabBarAccessibilityLabel}
             accessibilityState={focused ? { selected: true } : {}}
           >
-            <FontAwesome5 name={TAB_ICONS[route.name] ?? "circle"} size={18} color={color} />
+            {options?.tabBarIcon?.({ focused, color, size: 18 })}
+
             <Text style={[styles.label, { color }]} numberOfLines={1}>
               {typeof label === "string" ? label : route.name}
             </Text>
