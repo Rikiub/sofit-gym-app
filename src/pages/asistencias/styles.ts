@@ -17,33 +17,6 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  // Header
-  header: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 18,
-    paddingVertical: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  headerTitle: {
-    color: colors.white,
-    fontSize: 18,
-    fontWeight: "700",
-    marginLeft: 10,
-  },
-  badgeMode: {
-    backgroundColor: colors.badgeBackground,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  badgeModeText: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: "700",
-  },
-
   // Contenido
   scrollContent: {
     padding: 14,

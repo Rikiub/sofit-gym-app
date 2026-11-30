@@ -2,7 +2,7 @@ import { createStaticNavigation } from "@react-navigation/native";
 import { Layout } from "@/pages/_layout";
 import { HomeScreen } from "@/pages/home";
 import { AsistenciasScreen } from "@/pages/asistencias";
-import { ProfileScreen } from "@/pages/profile";
+import { ProfileScreen } from "@/pages/perfil";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 const RootStack = createBottomTabNavigator({

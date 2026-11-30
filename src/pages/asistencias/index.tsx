@@ -3,12 +3,10 @@ import { View } from "react-native";
 
 import { Toast } from "@/components/ui/Toast";
 
-import { AsistenciaHeader } from "./components/AsistenciaHeader";
 import { AsistenciaTabBar } from "./components/AsistenciaTabBar";
 import { ControlTab } from "./components/ControlTab";
 import { HistorialTab } from "./components/HistorialTab";
 import { OcupacionTab } from "./components/OcupacionTab";
-import { USE_MOCK_DATA } from "./data";
 import { styles } from "./styles";
 import type { AsistenciaTab } from "./types";
 import { useAsistencias } from "./useAsistencias";
@@ -27,8 +25,6 @@ export function AsistenciasScreen() {
 
   return (
     <View style={styles.screen}>
-      <AsistenciaHeader modoDemo={USE_MOCK_DATA} />
-
       <Toast {...toast} />
 
       <View style={{ flex: 1 }}>
