@@ -1,5 +1,5 @@
-import type { Asistencia, Cliente, FranjaOcupacion } from "@/types/asistencia";
-import { getTodayStr } from "@/utils/fecha";
+import { getTodayStr } from "./fecha";
+import type { Asistencia, Cliente, FranjaOcupacion } from "./types";
 
 // ============================================================================
 // CONFIGURACIÓN DE API (Conecta con tu Controlador PHP)

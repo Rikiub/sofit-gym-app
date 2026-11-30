@@ -1,12 +1,12 @@
-import { MINUTOS_ANTI_DUPLICADO } from "@/data/asistencias";
+import { MINUTOS_ANTI_DUPLICADO } from "./data";
 import type {
   Asistencia,
   Cliente,
   FranjaOcupacion,
   HistorialFiltro,
   ResumenAsistencias,
-} from "@/types/asistencia";
-import { getTodayStr, splitFecha, toTimestamp } from "@/utils/fecha";
+} from "./types";
+import { getTodayStr, splitFecha, toTimestamp } from "./fecha";
 
 /** Entradas de hoy, más recientes primero, filtradas por hora, cédula o nombre. */
 export function filtrarEntradasHoy(

@@ -2,9 +2,8 @@ import { FlatList, Text, TouchableOpacity, View } from "react-native";
 
 import { AppModal } from "@/components/ui/AppModal";
 import { Input } from "@/components/ui/Input";
-import type { Cliente } from "@/types/asistencia";
-
-import { styles } from "./styles";
+import { styles } from "../styles";
+import type { Cliente } from "../types";
 
 type ClientePickerModalProps = {
   visible: boolean;

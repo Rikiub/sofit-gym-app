@@ -8,10 +8,9 @@ import { Input } from "@/components/ui/Input";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SelectField } from "@/components/ui/SelectField";
 import { colors } from "@/theme/colors";
-import type { Asistencia, Cliente } from "@/types/asistencia";
-import { splitFecha } from "@/utils/fecha";
-
-import { styles } from "./styles";
+import { splitFecha } from "../fecha";
+import { styles } from "../styles";
+import type { Asistencia, Cliente } from "../types";
 
 type ControlTabProps = {
   selectedCliente: Cliente | null;

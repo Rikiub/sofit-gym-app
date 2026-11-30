@@ -5,10 +5,9 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { StatCard } from "@/components/ui/StatCard";
 import { colors } from "@/theme/colors";
-import type { Asistencia, ResumenAsistencias } from "@/types/asistencia";
-import { splitFecha } from "@/utils/fecha";
-
-import { styles } from "./styles";
+import { splitFecha } from "../fecha";
+import { styles } from "../styles";
+import type { Asistencia, ResumenAsistencias } from "../types";
 
 type HistorialTabProps = {
   resumen: ResumenAsistencias;

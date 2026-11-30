@@ -3,9 +3,8 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 
 import { colors } from "@/theme/colors";
-import type { AsistenciaTab } from "@/types/asistencia";
-
-import { styles } from "./styles";
+import { styles } from "../styles";
+import type { AsistenciaTab } from "../types";
 
 type TabConfig = {
   key: AsistenciaTab;

@@ -1,17 +1,18 @@
 import { View } from "react-native";
 
-import { AsistenciaHeader } from "@/components/asistencias/AsistenciaHeader";
-import { AsistenciaTabBar } from "@/components/asistencias/AsistenciaTabBar";
-import { ClientePickerModal } from "@/components/asistencias/ClientePickerModal";
-import { ControlTab } from "@/components/asistencias/ControlTab";
-import { EditarHoraModal } from "@/components/asistencias/EditarHoraModal";
-import { EliminarEntradaModal } from "@/components/asistencias/EliminarEntradaModal";
-import { HistorialTab } from "@/components/asistencias/HistorialTab";
-import { OcupacionTab } from "@/components/asistencias/OcupacionTab";
-import { styles } from "@/components/asistencias/styles";
 import { Toast } from "@/components/ui/Toast";
-import { USE_MOCK_DATA } from "@/data/asistencias";
-import { useAsistencias } from "@/hooks/useAsistencias";
+
+import { AsistenciaHeader } from "./components/AsistenciaHeader";
+import { AsistenciaTabBar } from "./components/AsistenciaTabBar";
+import { ClientePickerModal } from "./components/ClientePickerModal";
+import { ControlTab } from "./components/ControlTab";
+import { EditarHoraModal } from "./components/EditarHoraModal";
+import { EliminarEntradaModal } from "./components/EliminarEntradaModal";
+import { HistorialTab } from "./components/HistorialTab";
+import { OcupacionTab } from "./components/OcupacionTab";
+import { USE_MOCK_DATA } from "./data";
+import { styles } from "./styles";
+import { useAsistencias } from "./useAsistencias";
 
 export function AsistenciasScreen() {
   const {

@@ -7,15 +7,8 @@ import {
   FRANJAS_HORARIAS,
   MINUTOS_ANTI_DUPLICADO,
   USE_MOCK_DATA,
-} from "@/data/asistencias";
-import type {
-  Asistencia,
-  AsistenciaTab,
-  Cliente,
-  EditItem,
-  Toast,
-  ToastType,
-} from "@/types/asistencia";
+} from "./data";
+import type { Asistencia, AsistenciaTab, Cliente, EditItem, Toast, ToastType } from "./types";
 import {
   buscarEntradaReciente,
   calcularOcupacion,
@@ -23,8 +16,8 @@ import {
   filtrarClientes,
   filtrarEntradasHoy,
   filtrarHistorial,
-} from "@/utils/asistencias";
-import { getNowTimeStr, getTodayStr, splitFecha } from "@/utils/fecha";
+} from "./logic";
+import { getNowTimeStr, getTodayStr, splitFecha } from "./fecha";
 
 const TOAST_DURATION_MS = 3500;
 

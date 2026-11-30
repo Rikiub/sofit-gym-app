@@ -3,7 +3,7 @@ import { FontAwesome5 } from "@expo/vector-icons";
 
 import { colors } from "@/theme/colors";
 
-import { styles } from "./styles";
+import { styles } from "../styles";
 
 type AsistenciaHeaderProps = {
   modoDemo: boolean;

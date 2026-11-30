@@ -4,10 +4,9 @@ import { FontAwesome5 } from "@expo/vector-icons";
 import { AppModal } from "@/components/ui/AppModal";
 import { Button } from "@/components/ui/Button";
 import { colors } from "@/theme/colors";
-import type { Asistencia } from "@/types/asistencia";
-import { splitFecha } from "@/utils/fecha";
-
-import { styles } from "./styles";
+import { splitFecha } from "../fecha";
+import { styles } from "../styles";
+import type { Asistencia } from "../types";
 
 type EliminarEntradaModalProps = {
   visible: boolean;

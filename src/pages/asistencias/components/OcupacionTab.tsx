@@ -4,10 +4,9 @@ import { FontAwesome5 } from "@expo/vector-icons";
 
 import { Card } from "@/components/ui/Card";
 import { colors } from "@/theme/colors";
-import type { FranjaOcupacion } from "@/types/asistencia";
-import { getTodayStr } from "@/utils/fecha";
-
-import { styles } from "./styles";
+import { getTodayStr } from "../fecha";
+import { styles } from "../styles";
+import type { FranjaOcupacion } from "../types";
 
 type IconName = ComponentProps<typeof FontAwesome5>["name"];
 

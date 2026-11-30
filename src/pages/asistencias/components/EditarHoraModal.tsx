@@ -3,9 +3,8 @@ import { View } from "react-native";
 import { AppModal } from "@/components/ui/AppModal";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import type { EditItem } from "@/types/asistencia";
-
-import { styles } from "./styles";
+import { styles } from "../styles";
+import type { EditItem } from "../types";
 
 type EditarHoraModalProps = {
   visible: boolean;
