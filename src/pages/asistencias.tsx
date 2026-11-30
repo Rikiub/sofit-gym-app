@@ -8,8 +8,8 @@ import { EditarHoraModal } from "@/components/asistencias/EditarHoraModal";
 import { EliminarEntradaModal } from "@/components/asistencias/EliminarEntradaModal";
 import { HistorialTab } from "@/components/asistencias/HistorialTab";
 import { OcupacionTab } from "@/components/asistencias/OcupacionTab";
-import { ToastMessage } from "@/components/asistencias/ToastMessage";
 import { styles } from "@/components/asistencias/styles";
+import { Toast } from "@/components/ui/Toast";
 import { USE_MOCK_DATA } from "@/data/asistencias";
 import { useAsistencias } from "@/hooks/useAsistencias";
 
@@ -60,7 +60,7 @@ export function AsistenciasScreen() {
     <View style={styles.screen}>
       <AsistenciaHeader modoDemo={USE_MOCK_DATA} />
 
-      <ToastMessage toast={toast} />
+      <Toast {...toast} />
 
       <View style={{ flex: 1 }}>
         {activeTab === "control" && (
@@ -93,9 +93,7 @@ export function AsistenciasScreen() {
           />
         )}
 
-        {activeTab === "ocupacion" && (
-          <OcupacionTab franjas={ocupacionFranjas} />
-        )}
+        {activeTab === "ocupacion" && <OcupacionTab franjas={ocupacionFranjas} />}
       </View>
 
       <AsistenciaTabBar activeTab={activeTab} onChange={setActiveTab} />

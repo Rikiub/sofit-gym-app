@@ -2,9 +2,10 @@ import type { ComponentProps } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 
+import { colors } from "@/theme/colors";
 import type { AsistenciaTab } from "@/types/asistencia";
 
-import { colors, styles } from "./styles";
+import { styles } from "./styles";
 
 type TabConfig = {
   key: AsistenciaTab;

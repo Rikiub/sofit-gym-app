@@ -1,10 +1,14 @@
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { StatCard } from "@/components/ui/StatCard";
+import { colors } from "@/theme/colors";
 import type { Asistencia, ResumenAsistencias } from "@/types/asistencia";
 import { splitFecha } from "@/utils/fecha";
 
-import { SectionCard } from "./SectionCard";
-import { colors, styles } from "./styles";
+import { styles } from "./styles";
 
 type HistorialTabProps = {
   resumen: ResumenAsistencias;
@@ -32,59 +36,51 @@ export function HistorialTab({
   return (
     <ScrollView contentContainerStyle={styles.scrollContent}>
       <View style={styles.statsGrid}>
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>HOY</Text>
-          <Text style={styles.statValue}>{resumen.hoy}</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>MES</Text>
-          <Text style={styles.statValue}>{resumen.mes}</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>TOTAL</Text>
-          <Text style={styles.statValue}>{resumen.total}</Text>
-        </View>
+        <StatCard label="HOY" value={resumen.hoy} />
+        <StatCard label="MES" value={resumen.mes} />
+        <StatCard label="TOTAL" value={resumen.total} />
       </View>
 
-      <View style={[styles.statBox, styles.lastVisitBox]}>
-        <Text style={styles.statLabel}>ÚLTIMA VISITA REGISTRADA</Text>
-        <Text style={[styles.statValue, styles.statValueSmall]}>{resumen.ultima}</Text>
-      </View>
+      <StatCard
+        label="ÚLTIMA VISITA REGISTRADA"
+        value={resumen.ultima}
+        style={styles.lastVisitBox}
+        valueStyle={styles.statValueSmall}
+      />
 
-      <SectionCard icon="filter" title="Filtros de Historial" iconColor={colors.info}>
-        <Text style={styles.label}>CLIENTE (NOMBRE O CÉDULA)</Text>
-        <TextInput
-          style={[styles.input, styles.inputMargin]}
+      <Card icon="filter" title="Filtros de Historial" iconColor={colors.info}>
+        <Input
+          label="CLIENTE (NOMBRE O CÉDULA)"
           placeholder="Ej: Carlos o 28456123"
           value={termino}
           onChangeText={onChangeTermino}
+          containerStyle={styles.spacedInput}
         />
         <View style={styles.rowInputs}>
-          <View style={styles.rowInputItem}>
-            <Text style={styles.label}>DESDE (YYYY-MM-DD)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="2026-11-01"
-              value={inicio}
-              onChangeText={onChangeInicio}
-            />
-          </View>
-          <View style={styles.rowInputItem}>
-            <Text style={styles.label}>HASTA (YYYY-MM-DD)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="2026-11-30"
-              value={fin}
-              onChangeText={onChangeFin}
-            />
-          </View>
+          <Input
+            label="DESDE (YYYY-MM-DD)"
+            placeholder="2026-11-01"
+            value={inicio}
+            onChangeText={onChangeInicio}
+            containerStyle={styles.rowInputItem}
+          />
+          <Input
+            label="HASTA (YYYY-MM-DD)"
+            placeholder="2026-11-30"
+            value={fin}
+            onChangeText={onChangeFin}
+            containerStyle={styles.rowInputItem}
+          />
         </View>
-        <TouchableOpacity style={styles.btnSecondary} onPress={onLimpiarFiltros}>
-          <Text style={styles.btnSecondaryText}>Ver Todo (Limpiar Filtros)</Text>
-        </TouchableOpacity>
-      </SectionCard>
+        <Button
+          label="Ver Todo (Limpiar Filtros)"
+          variant="secondary"
+          onPress={onLimpiarFiltros}
+          style={styles.spacedButton}
+        />
+      </Card>
 
-      <SectionCard icon="history" title={`Registros (${historial.length})`} iconColor={colors.info}>
+      <Card icon="history" title={`Registros (${historial.length})`} iconColor={colors.info}>
         {historial.map((item, index) => {
           const { dia, hora } = splitFecha(item.fecha);
 
@@ -102,7 +98,7 @@ export function HistorialTab({
             </View>
           );
         })}
-      </SectionCard>
+      </Card>
     </ScrollView>
   );
 }

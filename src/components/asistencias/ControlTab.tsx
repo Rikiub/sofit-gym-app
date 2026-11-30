@@ -1,18 +1,17 @@
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Input } from "@/components/ui/Input";
+import { SearchInput } from "@/components/ui/SearchInput";
+import { SelectField } from "@/components/ui/SelectField";
+import { colors } from "@/theme/colors";
 import type { Asistencia, Cliente } from "@/types/asistencia";
 import { splitFecha } from "@/utils/fecha";
 
-import { SectionCard } from "./SectionCard";
-import { colors, styles } from "./styles";
+import { styles } from "./styles";
 
 type ControlTabProps = {
   selectedCliente: Cliente | null;
@@ -43,66 +42,49 @@ export function ControlTab({
 }: ControlTabProps) {
   return (
     <ScrollView contentContainerStyle={styles.scrollContent}>
-      <SectionCard icon="plus-circle" title="Registrar nueva entrada">
-        <Text style={styles.label}>CLIENTE (MEMBRESÍA ACTIVA)</Text>
-        <TouchableOpacity style={styles.selectButton} onPress={onOpenClienteModal}>
-          <Text style={selectedCliente ? styles.selectTextActive : styles.selectTextPlaceholder}>
-            {selectedCliente ? selectedCliente.nombre : "Seleccione cliente..."}
-          </Text>
-          <FontAwesome5 name="chevron-right" size={14} color={colors.textMuted} />
-        </TouchableOpacity>
+      <Card icon="plus-circle" title="Registrar nueva entrada">
+        <SelectField
+          label="CLIENTE (MEMBRESÍA ACTIVA)"
+          value={selectedCliente?.nombre ?? null}
+          placeholder="Seleccione cliente..."
+          onPress={onOpenClienteModal}
+        />
 
         <View style={styles.rowInputs}>
-          <View style={styles.rowInputItem}>
-            <Text style={styles.label}>CÉDULA</Text>
-            <TextInput
-              style={[styles.input, styles.inputReadonly]}
-              value={selectedCliente?.cedula_cliente ?? ""}
-              placeholder="Auto"
-              editable={false}
-            />
-          </View>
-          <View style={styles.rowInputItem}>
-            <Text style={styles.label}>HORA (ACTUAL)</Text>
-            <TextInput
-              style={styles.input}
-              value={horaRegistro}
-              onChangeText={onChangeHora}
-              placeholder="HH:MM:SS"
-            />
-          </View>
-        </View>
-
-        <TouchableOpacity style={styles.btnPrimary} onPress={onRegistrar} disabled={loading}>
-          {loading ? (
-            <ActivityIndicator color={colors.white} />
-          ) : (
-            <>
-              <FontAwesome5 name="save" size={15} color={colors.white} />
-              <Text style={styles.btnPrimaryText}>Registrar Entrada</Text>
-            </>
-          )}
-        </TouchableOpacity>
-      </SectionCard>
-
-      <SectionCard icon="list" title={`Entradas de hoy (${entradasHoy.length})`}>
-        <View style={styles.searchRow}>
-          <FontAwesome5 name="search" size={14} color={colors.gray} style={styles.searchIcon} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Buscar por hora, cédula o nombre..."
-            value={searchHoy}
-            onChangeText={onChangeSearchHoy}
+          <Input
+            label="CÉDULA"
+            value={selectedCliente?.cedula_cliente ?? ""}
+            placeholder="Auto"
+            readOnly
+            containerStyle={styles.rowInputItem}
           />
-          {searchHoy !== "" && (
-            <TouchableOpacity onPress={() => onChangeSearchHoy("")}>
-              <FontAwesome5 name="times-circle" size={16} color={colors.placeholder} />
-            </TouchableOpacity>
-          )}
+          <Input
+            label="HORA (ACTUAL)"
+            value={horaRegistro}
+            onChangeText={onChangeHora}
+            placeholder="HH:MM:SS"
+            containerStyle={styles.rowInputItem}
+          />
         </View>
+
+        <Button
+          label="Registrar Entrada"
+          icon="save"
+          onPress={onRegistrar}
+          loading={loading}
+          style={styles.spacedButton}
+        />
+      </Card>
+
+      <Card icon="list" title={`Entradas de hoy (${entradasHoy.length})`}>
+        <SearchInput
+          value={searchHoy}
+          onChangeText={onChangeSearchHoy}
+          placeholder="Buscar por hora, cédula o nombre..."
+        />
 
         {entradasHoy.length === 0 ? (
-          <Text style={styles.emptyText}>No hay entradas registradas hoy.</Text>
+          <EmptyState message="No hay entradas registradas hoy." />
         ) : (
           entradasHoy.map((item) => (
             <View key={item.id_asistencia} style={styles.entryRow}>
@@ -124,7 +106,7 @@ export function ControlTab({
             </View>
           ))
         )}
-      </SectionCard>
+      </Card>
     </ScrollView>
   );
 }

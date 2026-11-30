@@ -1,7 +1,9 @@
 import { Text, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 
-import { colors, styles } from "./styles";
+import { colors } from "@/theme/colors";
+
+import { styles } from "./styles";
 
 type AsistenciaHeaderProps = {
   modoDemo: boolean;

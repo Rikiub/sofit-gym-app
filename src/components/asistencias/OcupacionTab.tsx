@@ -2,11 +2,12 @@ import type { ComponentProps } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 
+import { Card } from "@/components/ui/Card";
+import { colors } from "@/theme/colors";
 import type { FranjaOcupacion } from "@/types/asistencia";
 import { getTodayStr } from "@/utils/fecha";
 
-import { SectionCard } from "./SectionCard";
-import { colors, styles } from "./styles";
+import { styles } from "./styles";
 
 type IconName = ComponentProps<typeof FontAwesome5>["name"];
 
@@ -19,7 +20,7 @@ export function OcupacionTab({ franjas }: OcupacionTabProps) {
 
   return (
     <ScrollView contentContainerStyle={styles.scrollContent}>
-      <SectionCard icon="chart-bar" title={`Ocupación por Franjas (${getTodayStr()})`}>
+      <Card icon="chart-bar" title={`Ocupación por Franjas (${getTodayStr()})`}>
         {franjas.map((franja) => {
           const pct = Math.round((franja.total / maxTotal) * 100);
 
@@ -43,7 +44,7 @@ export function OcupacionTab({ franjas }: OcupacionTabProps) {
             </View>
           );
         })}
-      </SectionCard>
+      </Card>
     </ScrollView>
   );
 }
