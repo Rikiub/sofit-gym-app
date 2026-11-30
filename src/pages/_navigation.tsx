@@ -5,7 +5,7 @@ import { AsistenciasScreen } from "@/pages/asistencias";
 import { ProfileScreen } from "@/pages/perfil";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { FontAwesome5 } from "@expo/vector-icons";
-import { AppTabBar } from "@/components/navigation/AppTabBar";
+import { AppTabBar } from "@/components/ui/AppTabBar";
 
 const RootStack = createBottomTabNavigator({
   layout: Layout,

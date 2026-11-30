@@ -145,35 +145,6 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
   },
 
-  // Barra de pestañas
-  tabBar: {
-    flexDirection: "row",
-    backgroundColor: colors.white,
-    borderTopWidth: 1,
-    borderTopColor: colors.cardBorder,
-    paddingVertical: 8,
-  },
-  tabItem: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 4,
-  },
-  tabItemActive: {
-    borderTopWidth: 2,
-    borderTopColor: colors.primary,
-  },
-  tabLabel: {
-    fontSize: 11,
-    color: colors.gray,
-    marginTop: 4,
-    fontWeight: "600",
-  },
-  tabLabelActive: {
-    color: colors.primary,
-    fontWeight: "700",
-  },
-
   // Modales
   modalBodyFlex: {
     flex: 1,
